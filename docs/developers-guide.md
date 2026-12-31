@@ -109,7 +109,10 @@ The Makefile is the stable command surface for local work and CI wrappers:
 - `make check-fmt` runs `bun run check:fmt`, then `mdtablefix --check` over the
   Markdown that Git tracks or has not ignored.
 - `make typecheck` runs `bun run check:types`.
-- `make lint` runs `bun run lint`.
+- `make lint` runs `bun run lint`, `yamllint --strict` over every tracked YAML
+  file, and `actionlint`. Put yamllint 1.38.0
+  (`uv tool install 'yamllint==1.38.0'`) and actionlint 1.7.12 on `PATH`; the
+  `Lint` workflow installs them with the shared `install-yaml-lint` action.
 - `make test` runs `bun run test`.
 - `make markdownlint` runs `bun run lint:markdown`.
 - `make spelling` refreshes the shared en-GB-oxendict base, regenerates
