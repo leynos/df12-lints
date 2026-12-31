@@ -11,7 +11,7 @@ MDTABLEFIX ?= mdtablefix
 MDTABLEFIX_SELECT = --git --include-untracked
 MDTABLEFIX_RULES = --wrap --renumber --breaks --ellipsis --fences
 
-.PHONY: help all clean build lint fmt check-fmt typecheck test markdownlint spelling
+.PHONY: help all clean build lint fmt check-fmt typecheck test markdownlint spelling yamllint actionlint
 
 .DEFAULT_GOAL := all
 
@@ -41,7 +41,7 @@ check-fmt: build ## Verify formatting
 	bun run check:fmt
 	$(MDTABLEFIX) --check $(MDTABLEFIX_SELECT) $(MDTABLEFIX_RULES)
 
-lint: build ## Run linters
+lint: build yamllint actionlint ## Run linters
 	bun run lint
 
 typecheck: build ## Run type checking
@@ -62,3 +62,14 @@ help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*##' $(MAKEFILE_LIST) | \
 	sed 's/:.*##/##/' | \
 	awk 'BEGIN {FS="##"; printf "Available targets:\n"} {gsub(/^[ \t]+/, "", $$2); printf "  %-20s %s\n", $$1, $$2}'
+
+YAMLLINT ?= yamllint
+ACTIONLINT ?= actionlint
+
+# yamllint reads `.yamllint.yml`, which extends `.yamllint-estate.yml`, and
+# resolves that path against the working directory, so it runs from the root.
+yamllint: ## Lint every tracked YAML file strictly
+	git ls-files -z '*.yml' '*.yaml' | xargs -0 -r $(YAMLLINT) --strict --
+
+actionlint: ## Lint the GitHub Actions workflows, including their shell scripts
+	$(ACTIONLINT)
